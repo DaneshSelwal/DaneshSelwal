@@ -154,7 +154,7 @@ def banner():
 def hero():
     """Top banner: the Artemis II crew, cropped to their faces and rebuilt in blocks, full width."""
     from PIL import Image
-    W, H, B = 1200, 600, 8            # 150 x 75 blocks of 8 px
+    W, H, B = 1200, 704, 8            # 150 x 88 blocks of 8 px
     cols, rows_n = W // B, H // B
     im = Image.open(os.path.join(HERE, "data", "artemis2-crew.jpg")).convert("RGB")
     crop = im.crop((0, 22, 554, 22 + round(554 * H / W)))          # the band holding all four faces
@@ -176,8 +176,8 @@ def hero():
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
          f'aria-label="Artemis II: Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen, rebuilt in blocks.">']
     s.append(f'''<defs>{bevel}
-<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".74" stop-color="{SPACE0}" stop-opacity="0"/>
-<stop offset=".88" stop-color="{SPACE0}" stop-opacity=".8"/><stop offset="1" stop-color="{SPACE0}" stop-opacity=".95"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="{SPACE0}" stop-opacity="0"/>
+<stop offset=".91" stop-color="{SPACE0}" stop-opacity=".8"/><stop offset="1" stop-color="{SPACE0}" stop-opacity=".95"/></linearGradient>
 <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SPACE0}" stop-opacity=".55"/>
 <stop offset=".18" stop-color="{SPACE0}" stop-opacity="0"/></linearGradient>
 <clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>''')
