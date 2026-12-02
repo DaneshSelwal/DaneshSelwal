@@ -1,13 +1,15 @@
-<img src="assets/banner.svg" width="100%" alt="Danesh Selwal. Civil engineer exploring the universe of AI and machine learning. Currently Graduate Engineer Trainee at L&T Renewables, Tashkent.">
+<img src="assets/banner.svg" width="100%" alt="Danesh Selwal, Artemis II tribute. Civil engineer building AI that knows when it might be wrong. Orion flies a free-return path around the Moon.">
 
 <p align="center">
-  <img src="https://img.shields.io/badge/%F0%9F%9A%80%20CURRENTLY-Graduate%20Engineer%20Trainee%20%40%20L%26T%20Renewables%20%C2%B7%20Tashkent-8b7bff?style=for-the-badge&labelColor=0d0b2b" alt="Currently: Graduate Engineer Trainee at L&T Renewables, Tashkent">
-  <a href="#publications"><img src="https://img.shields.io/badge/%F0%9F%8F%86%20BEST%20PAPER%20AWARD-SPACE%202026-ffd27a?style=for-the-badge&labelColor=0d0b2b" alt="Best Paper Award, SPACE 2026"></a>
+  <img src="https://img.shields.io/badge/%F0%9F%9A%80%20CURRENTLY-Graduate%20Engineer%20Trainee%20%40%20L%26T%20Renewables%20%C2%B7%20Tashkent-ff6b1a?style=for-the-badge&labelColor=0b1d3a" alt="Currently: Graduate Engineer Trainee at L&T Renewables, Tashkent">
+  <a href="#publications"><img src="https://img.shields.io/badge/%F0%9F%8F%86%20BEST%20PAPER%20AWARD-SPACE%202026-ffd27a?style=for-the-badge&labelColor=0b1d3a" alt="Best Paper Award, SPACE 2026"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/DaneshSelwal"><img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=600&size=20&duration=3000&pause=1000&color=B9B4E6&center=true&vCenter=true&width=700&lines=Hi%2C+I'm+Danesh+%F0%9F%91%8B;Civil+engineer+%C3%97+AI+%C3%97+uncertainty;Teaching+AI+to+say+%22I'm+not+sure%22;Honest+predictions+for+safer+structures" alt="Hi, I'm Danesh. Civil engineer × AI × uncertainty."></a>
+  <a href="https://github.com/DaneshSelwal"><img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=600&size=20&duration=3000&pause=1000&color=FF8A3D&center=true&vCenter=true&width=700&lines=T-minus+10%E2%80%A6+Hi%2C+I'm+Danesh+%F0%9F%91%8B;Go+for+TLI%3A+civil+engineer+%C3%97+AI+%C3%97+uncertainty;Teaching+AI+to+say+%22I'm+not+sure%22;Honest+margins%2C+like+any+good+flight+plan+%F0%9F%8C%95" alt="Hi, I'm Danesh. Civil engineer × AI × uncertainty."></a>
 </p>
+
+<img src="assets/crew-pixel.svg" width="100%" alt="Pixel-block rebuild of the Artemis II crew portrait: Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen">
 
 <img src="assets/header-about.svg" width="100%" alt="About me">
 
@@ -237,18 +239,18 @@ vinyl record, karaoke-style synced lyrics, shake-to-skip, a sleep timer and a da
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/agy-Google%20Antigravity-5ee7ff?style=for-the-badge&labelColor=0d0b2b" alt="agy, Google Antigravity CLI">
-  <img src="https://img.shields.io/badge/Claude%20Code-AI%20co--pilot-ffd27a?style=for-the-badge&labelColor=0d0b2b&logo=claude&logoColor=ffd27a" alt="Claude Code">
-  <img src="https://img.shields.io/badge/Gemini%20CLI-%26%20Hermes%20Agent-ff7ad9?style=for-the-badge&labelColor=0d0b2b&logo=googlegemini&logoColor=ff7ad9" alt="Gemini CLI and Hermes Agent">
-  <img src="https://img.shields.io/badge/Google%20Earth%20Engine-satellite%20data-8b7bff?style=for-the-badge&labelColor=0d0b2b&logo=googleearth&logoColor=8b7bff" alt="Google Earth Engine">
-  <img src="https://img.shields.io/badge/ArcGIS-mapping-5ee7ff?style=for-the-badge&labelColor=0d0b2b" alt="ArcGIS">
+  <img src="https://img.shields.io/badge/agy-Google%20Antigravity-4fa3ff?style=for-the-badge&labelColor=0b1d3a" alt="agy, Google Antigravity CLI">
+  <img src="https://img.shields.io/badge/Claude%20Code-AI%20co--pilot-ffd27a?style=for-the-badge&labelColor=0b1d3a&logo=claude&logoColor=ffd27a" alt="Claude Code">
+  <img src="https://img.shields.io/badge/Gemini%20CLI-%26%20Hermes%20Agent-c9ccd3?style=for-the-badge&labelColor=0b1d3a&logo=googlegemini&logoColor=c9ccd3" alt="Gemini CLI and Hermes Agent">
+  <img src="https://img.shields.io/badge/Google%20Earth%20Engine-satellite%20data-ff6b1a?style=for-the-badge&labelColor=0b1d3a&logo=googleearth&logoColor=ff6b1a" alt="Google Earth Engine">
+  <img src="https://img.shields.io/badge/ArcGIS-mapping-4fa3ff?style=for-the-badge&labelColor=0b1d3a" alt="ArcGIS">
 </p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/danesh-selwal/"><img src="https://img.shields.io/badge/LinkedIn-danesh--selwal-5ee7ff?style=for-the-badge&labelColor=0d0b2b&logo=linkedin&logoColor=5ee7ff" alt="LinkedIn"></a>
-  <a href="https://developers.google.com/profile/u/111487325660597815415"><img src="https://img.shields.io/badge/Google%20Developers-profile-8b7bff?style=for-the-badge&labelColor=0d0b2b&logo=google&logoColor=8b7bff" alt="Google Developers profile"></a>
-  <a href="https://huggingface.co/DaneshSelwal"><img src="https://img.shields.io/badge/Hugging%20Face-DaneshSelwal-ff7ad9?style=for-the-badge&labelColor=0d0b2b&logo=huggingface&logoColor=ffd27a" alt="Hugging Face"></a>
-  <a href="https://www.kaggle.com/daneshselwal"><img src="https://img.shields.io/badge/Kaggle-daneshselwal-5ee7ff?style=for-the-badge&labelColor=0d0b2b&logo=kaggle&logoColor=5ee7ff" alt="Kaggle"></a>
+  <a href="https://www.linkedin.com/in/danesh-selwal/"><img src="https://img.shields.io/badge/LinkedIn-danesh--selwal-4fa3ff?style=for-the-badge&labelColor=0b1d3a&logo=linkedin&logoColor=4fa3ff" alt="LinkedIn"></a>
+  <a href="https://developers.google.com/profile/u/111487325660597815415"><img src="https://img.shields.io/badge/Google%20Developers-profile-ff6b1a?style=for-the-badge&labelColor=0b1d3a&logo=google&logoColor=ff6b1a" alt="Google Developers profile"></a>
+  <a href="https://huggingface.co/DaneshSelwal"><img src="https://img.shields.io/badge/Hugging%20Face-DaneshSelwal-c9ccd3?style=for-the-badge&labelColor=0b1d3a&logo=huggingface&logoColor=ffd27a" alt="Hugging Face"></a>
+  <a href="https://www.kaggle.com/daneshselwal"><img src="https://img.shields.io/badge/Kaggle-daneshselwal-4fa3ff?style=for-the-badge&labelColor=0b1d3a&logo=kaggle&logoColor=4fa3ff" alt="Kaggle"></a>
 </p>
 
-<img src="assets/footer.svg" width="100%" alt="Thanks for stopping by. Keep exploring.">
+<img src="assets/footer.svg" width="100%" alt="Splashdown. Thanks for flying along.">
