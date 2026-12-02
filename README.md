@@ -1,4 +1,4 @@
-<img src="assets/hero.svg" width="100%" alt="Artemis II tribute: the crew portrait of Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen rebuilt block by block, beside the Moon and Orion's path">
+<img src="assets/hero.svg" width="100%" alt="Artemis II: Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen, rebuilt in blocks">
 
 <img src="assets/banner.svg" width="100%" alt="Danesh Selwal, flight engineer profile. Civil engineer building AI that knows when it might be wrong. Orion flies home on a predicted path with an uncertainty band.">
 
