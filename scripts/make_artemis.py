@@ -89,24 +89,22 @@ def chip(x, y, label, col, fs=14):
 # ------------------------------------------------------------------ banner ---
 def banner():
     """Info card: plain and classic, to sit under the crew banner."""
-    W, H = 1200, 300
+    W, H = 1200, 250
     SERIF = "Georgia,'Times New Roman',serif"
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         f'aria-label="Danesh Selwal. Civil engineer building AI that knows when it might be wrong. '
+         f'aria-label="Danesh Selwal. Civil engineer, AI and machine learning, uncertainty quantification. '
          f'Graduate Engineer Trainee at L&amp;T Renewables, Tashkent.">']
     s.append(f'''<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{SPACE1}"/>
 <stop offset="1" stop-color="{SPACE0}"/></linearGradient><clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>''')
     s.append(f'<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{stars(W, H, 60, 11)}</g>')
-    s.append(f'<text x="64" y="70" font-family="{SANS}" font-size="12" letter-spacing="4" fill="{SOFT}">'
+    s.append(f'<text x="64" y="66" font-family="{SANS}" font-size="12" letter-spacing="4" fill="{SOFT}">'
              f'CIVIL ENGINEER  ·  AI / ML  ·  UNCERTAINTY QUANTIFICATION</text>')
-    s.append(f'<text x="60" y="150" font-family="{SERIF}" font-size="68" letter-spacing="3" fill="#ffffff">Danesh Selwal</text>')
-    s.append(f'<rect x="64" y="174" width="56" height="2" fill="{ORANGE}"/>')
-    s.append(f'<text x="64" y="214" font-family="{SERIF}" font-size="21" font-style="italic" fill="{INK}" opacity=".9">'
-             f'Building AI that knows when it might be wrong.</text>')
-    s.append(f'<text x="64" y="256" font-family="{SANS}" font-size="12" letter-spacing="3" fill="{SOFT}">'
+    s.append(f'<text x="60" y="142" font-family="{SERIF}" font-size="68" letter-spacing="3" fill="#ffffff">Danesh Selwal</text>')
+    s.append(f'<rect x="64" y="164" width="56" height="2" fill="{ORANGE}"/>')
+    s.append(f'<text x="64" y="204" font-family="{SANS}" font-size="12" letter-spacing="3" fill="{SOFT}">'
              f'GRADUATE ENGINEER TRAINEE, L&amp;T RENEWABLES  ·  TASHKENT, UZBEKISTAN</text>')
     # a single quiet emblem on the right: the Moon with Orion's path drawn as a thin ring
-    cx, cy = 1010, 150
+    cx, cy = 1010, 125
     s.append(f'<ellipse cx="{cx}" cy="{cy}" rx="120" ry="34" fill="none" stroke="{ORANGE}" stroke-opacity=".55" '
              f'stroke-width="1.2" transform="rotate(-14 {cx} {cy})"/>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="62" fill="url(#moon)"/>' + "".join(
@@ -159,21 +157,21 @@ def hero():
     # quiet, classic type
     s.append(f'<text x="44" y="42" font-family="{SANS}" font-size="12" letter-spacing="4" fill="{INK}" opacity=".8">'
              f'CREWED LUNAR FLYBY</text>')
-    s.append(f'<text x="{W - 44}" y="42" font-family="{SANS}" font-size="12" letter-spacing="4" fill="{INK}" opacity=".8" '
-             f'text-anchor="end">AROUND THE MOON AND HOME</text>')
     s.append(f'<text x="44" y="{H - 76}" font-family="{SERIF}" font-size="64" letter-spacing="10" fill="#ffffff">ARTEMIS II</text>')
     s.append(f'<rect x="46" y="{H - 58}" width="56" height="2" fill="{ORANGE}"/>')
     s.append(f'<text x="46" y="{H - 30}" font-family="{SANS}" font-size="14" letter-spacing="3" fill="{INK}" opacity=".85">'
              f'WISEMAN  ·  GLOVER  ·  KOCH  ·  HANSEN</text>')
     s.append(f'<text x="{W - 44}" y="{H - 30}" font-family="{SERIF}" font-size="16" font-style="italic" fill="{INK}" opacity=".8" '
-             f'text-anchor="end">They flew on margins of safety. I build AI that reports its margins too.</text>')
+             f'text-anchor="end">“We leave as we came and, God willing, as we shall return, with peace and hope for all mankind.”</text>'
+             f'<text x="{W - 44}" y="{H - 54}" font-family="{SANS}" font-size="11" letter-spacing="3" fill="{SOFT}" '
+             f'text-anchor="end">GENE CERNAN · APOLLO 17</text>')
     s.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#ffffff" stroke-opacity=".18"/>')
     s.append('</svg>')
     return "\n".join(s)
 
 
 # ---------------------------------------------------------------- headers ---
-PHASES = ["LAUNCH", "ASCENT", "TLI", "COAST", "FLYBY", "RETURN", "SPLASHDOWN"]
+PHASES = ["LAUNCH", "TLI", "COAST", "FLYBY", "RETURN", "SPLASHDOWN"]
 
 
 def header(n, title, col, seed):
@@ -222,7 +220,7 @@ def footer():
         f'fill="none" stroke="{BLUE}" stroke-opacity="{.5 - i * .12:.2f}" stroke-width="1.5">'
         f'<animateTransform attributeName="transform" type="translate" values="0 0;-100 0" dur="{6 + i * 2}s" repeatCount="indefinite"/></path>'
         for i in range(3))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Splashdown. Thanks for flying along.">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="We came all this way to explore the Moon, and the most important thing is that we discovered the Earth. Bill Anders, Apollo 8.">
 <defs>{GLOW}<clipPath id="c"><rect width="{w}" height="{h}" rx="16"/></clipPath>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SPACE0}"/><stop offset=".6" stop-color="#0b2a55"/><stop offset="1" stop-color="#1a4f8f"/></linearGradient>
 <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3d7a"/><stop offset="1" stop-color="#041a3a"/></linearGradient></defs>
@@ -234,18 +232,17 @@ def footer():
 <rect x="-20" y="83" width="40" height="5" rx="2" fill="#6b4a2f"/>
 <animateTransform attributeName="transform" type="translate" values="0 -6;0 4;0 -6" dur="5s" repeatCount="indefinite"/></g></g></g>
 <rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="16" fill="none" stroke="{ORANGE}" stroke-opacity=".4"/>
-<text x="48" y="62" font-family="{MONO}" font-size="12" letter-spacing="2" fill="{ORANGE2}">PHASE 07 · SPLASHDOWN · MISSION COMPLETE</text>
-<text x="48" y="98" font-family="{SANS}" font-size="26" font-weight="800" fill="{INK}" filter="url(#glow)">Thanks for flying along ☾</text>
-<text x="48" y="126" font-family="{SANS}" font-size="14.5" font-style="italic" fill="{SOFT}">built on curiosity, one honest prediction at a time</text>
+<text x="48" y="70" font-family="Georgia,'Times New Roman',serif" font-size="20" font-style="italic" fill="{INK}">“We came all this way to explore the Moon,</text>
+<text x="48" y="98" font-family="Georgia,'Times New Roman',serif" font-size="20" font-style="italic" fill="{INK}">and the most important thing is that we discovered the Earth.”</text>
+<text x="48" y="128" font-family="{SANS}" font-size="11" letter-spacing="3" fill="{SOFT}">BILL ANDERS · APOLLO 8</text>
 </svg>'''
 
 
 HEADERS = [("about", "About me", ORANGE, 1),
-           ("explore", "Where AI meets civil engineering", BLUE, 2),
            ("publications", "Publications", "#ffd27a", 7),
            ("current", "Currently working on", GREEN, 5),
            ("pinned", "Pinned projects", ORANGE, 3),
-           ("built", "Other things I have built", BLUE, 6),
+           ("built", "More projects", BLUE, 6),
            ("toolkit", "Toolkit", MOON, 4)]
 
 open(os.path.join(out, "banner.svg"), "w", encoding="utf-8").write(banner())
