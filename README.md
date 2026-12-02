@@ -1,6 +1,6 @@
 <img src="assets/hero.svg" width="100%" alt="Artemis II: Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen, rebuilt in blocks">
 
-<img src="assets/banner.svg" width="100%" alt="Danesh Selwal, flight engineer profile. Civil engineer building AI that knows when it might be wrong. Orion flies home on a predicted path with an uncertainty band.">
+<img src="assets/banner.svg" width="100%" alt="Danesh Selwal. Civil engineer building AI that knows when it might be wrong. Graduate Engineer Trainee at L&T Renewables, Tashkent.">
 
 <p align="center">
   <img src="https://img.shields.io/badge/%F0%9F%9A%80%20CURRENTLY-Graduate%20Engineer%20Trainee%20%40%20L%26T%20Renewables%20%C2%B7%20Tashkent-ff6b1a?style=for-the-badge&labelColor=0b1d3a" alt="Currently: Graduate Engineer Trainee at L&T Renewables, Tashkent">

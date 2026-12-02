@@ -88,64 +88,36 @@ def chip(x, y, label, col, fs=14):
 
 # ------------------------------------------------------------------ banner ---
 def banner():
-    W, H = 1200, 360
+    """Info card: plain and classic, to sit under the crew banner."""
+    W, H = 1200, 300
+    SERIF = "Georgia,'Times New Roman',serif"
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         f'aria-label="Danesh Selwal, Artemis II tribute. Civil engineer building AI that knows when it might be wrong. '
-         f'Orion flies home on a predicted path with an uncertainty band.">']
-    s.append(f'''<defs>{GLOW}{body_defs()}
-<radialGradient id="bg" cx=".72" cy=".45" r="1"><stop offset="0" stop-color="{SPACE1}"/><stop offset="1" stop-color="{SPACE0}"/></radialGradient>
-<linearGradient id="name" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffe2c8"/><stop offset="1" stop-color="{ORANGE}"/></linearGradient>
-<clipPath id="card"><rect width="{W}" height="{H}" rx="18"/></clipPath></defs>''')
-    s.append('<g clip-path="url(#card)">')
-    s.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
-    s.append(f'<g filter="url(#haze)"><ellipse cx="900" cy="150" rx="260" ry="120" fill="#1d5fd1" opacity=".30"/>'
-             f'<ellipse cx="1120" cy="300" rx="180" ry="80" fill="{ORANGE}" opacity=".12"/>'
-             f'<ellipse cx="120" cy="40" rx="220" ry="80" fill="#0e3a7a" opacity=".35"/></g>')
-    s.append(stars(W, H, 170, 11))
-
-    # flight-dynamics plot: Orion's predicted return path with a widening uncertainty cone,
-    # the same idea as my research (a prediction plus an honest range)
-    import math
-    x0, x1, yb = 690, 1140, 175
-    pts = [(x0 + (x1 - x0) * t, yb - 70 * math.sin(math.pi * t * .9) + 40 * t) for t in [i / 40 for i in range(41)]]
-    up = " ".join(f"{x:.1f},{y - 6 - 58 * t:.1f}" for (x, y), t in zip(pts, [i / 40 for i in range(41)]))
-    lo = " ".join(f"{x:.1f},{y + 6 + 58 * t:.1f}" for (x, y), t in reversed(list(zip(pts, [i / 40 for i in range(41)]))))
-    mid = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    s.append(f'<g font-family="{MONO}" font-size="10.5" letter-spacing="1" fill="{SOFT}">'
-             + "".join(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{SOFT}" stroke-opacity=".12"/>' for y in range(70, 300, 40))
-             + f'<text x="{x0}" y="56" fill="{ORANGE2}">FLIGHT DYNAMICS · PREDICTED PATH ± 95% INTERVAL</text></g>')
-    s.append(f'<polygon points="{up} {lo}" fill="{BLUE}" fill-opacity=".16" stroke="{BLUE}" stroke-opacity=".45"/>')
-    s.append(f'<path d="{mid}" fill="none" stroke="{ORANGE}" stroke-width="2.4" stroke-dasharray="7 6" filter="url(#glow)">'
-             f'<animate attributeName="stroke-dashoffset" values="0;-130" dur="4s" repeatCount="indefinite"/></path>')
-    s.append(f'<g filter="url(#glow)"><g>{orion(1.4)}<animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="{mid}"/></g></g>')
-    s.append(moon(x0 - 2, yb + 10, 18))
-    s.append(f'<g transform="translate({x1 + 4} {pts[-1][1]:.1f})"><circle r="18" fill="url(#earth)"/><circle r="24" fill="url(#atmo)"/></g>')
-    s.append(f'<g font-family="{MONO}" font-size="10.5" letter-spacing="1" fill="{SOFT}">'
-             f'<text x="{x0 - 2}" y="{yb + 46}" text-anchor="middle">MOON</text>'
-             f'<text x="{x1 + 4}" y="{pts[-1][1] + 44:.0f}" text-anchor="middle">EARTH</text>'
-             f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 30}" text-anchor="middle" fill="{ORANGE2}">'
-             f'A PREDICTION IS ONLY AS GOOD AS ITS ERROR BARS</text></g>')
-
-    # text block
-    s.append(f'<g font-family="{SANS}">')
-    s.append(f'<g font-family="{MONO}" font-size="12.5" letter-spacing="1.2">'
-             f'<rect x="60" y="34" width="360" height="28" rx="14" fill="{ORANGE}" fill-opacity=".10" stroke="{ORANGE}" stroke-opacity=".7"/>'
-             f'<circle cx="78" cy="48" r="4.5" fill="{GREEN}"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></circle>'
-             f'<text x="92" y="52.5" fill="{INK}"><tspan font-weight="700">ARTEMIS II</tspan>'
-             f'<tspan fill="{SOFT}"> · FLIGHT ENGINEER PROFILE</tspan></text></g>')
-    s.append(f'<text x="58" y="140" font-size="66" font-weight="800" fill="url(#name)" filter="url(#glow)">Danesh Selwal</text>')
-    s.append(f'<text x="62" y="184" font-size="21" fill="{INK}" opacity=".92">Building AI that knows when it might be wrong,</text>')
-    s.append(f'<text x="62" y="212" font-size="21" fill="{INK}" opacity=".92">for <tspan fill="{ORANGE2}" font-weight="700">civil engineering</tspan> '
-             f'and beyond <tspan fill="{BLUE}" font-weight="700">☾</tspan></text>')
-    x = 62
-    for label, col in [("Uncertainty Quantification", ORANGE), ("AI / ML", BLUE), ("Civil Engineering", MOON)]:
-        c, w = chip(x, 240, label, col)
-        s.append(c)
-        x += w + 10
-    s.append(f'<text x="62" y="306" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{SOFT}">'
-             f'GROUND STATION · TASHKENT, UZBEKISTAN · 41.3°N 69.2°E</text>')
-    s.append('</g></g>')
-    s.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="{ORANGE}" stroke-opacity=".4"/>')
+         f'aria-label="Danesh Selwal. Civil engineer building AI that knows when it might be wrong. '
+         f'Graduate Engineer Trainee at L&amp;T Renewables, Tashkent.">']
+    s.append(f'''<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{SPACE1}"/>
+<stop offset="1" stop-color="{SPACE0}"/></linearGradient><clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath></defs>''')
+    s.append(f'<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{stars(W, H, 60, 11)}</g>')
+    s.append(f'<text x="64" y="70" font-family="{SANS}" font-size="12" letter-spacing="4" fill="{SOFT}">'
+             f'CIVIL ENGINEER  ·  AI / ML  ·  UNCERTAINTY QUANTIFICATION</text>')
+    s.append(f'<text x="60" y="150" font-family="{SERIF}" font-size="68" letter-spacing="3" fill="#ffffff">Danesh Selwal</text>')
+    s.append(f'<rect x="64" y="174" width="56" height="2" fill="{ORANGE}"/>')
+    s.append(f'<text x="64" y="214" font-family="{SERIF}" font-size="21" font-style="italic" fill="{INK}" opacity=".9">'
+             f'Building AI that knows when it might be wrong.</text>')
+    s.append(f'<text x="64" y="256" font-family="{SANS}" font-size="12" letter-spacing="3" fill="{SOFT}">'
+             f'GRADUATE ENGINEER TRAINEE, L&amp;T RENEWABLES  ·  TASHKENT, UZBEKISTAN</text>')
+    # a single quiet emblem on the right: the Moon with Orion's path drawn as a thin ring
+    cx, cy = 1010, 150
+    s.append(f'<ellipse cx="{cx}" cy="{cy}" rx="120" ry="34" fill="none" stroke="{ORANGE}" stroke-opacity=".55" '
+             f'stroke-width="1.2" transform="rotate(-14 {cx} {cy})"/>')
+    s.append(f'<circle cx="{cx}" cy="{cy}" r="62" fill="url(#moon)"/>' + "".join(
+        f'<circle cx="{cx + dx}" cy="{cy + dy}" r="{r}" fill="#6b707a" opacity=".28"/>'
+        for dx, dy, r in [(-20, -18, 13), (18, 6, 9), (-4, 30, 7), (24, -30, 5), (-34, 14, 5)]))
+    s.append(f'<clipPath id="front"><rect x="{cx - 130}" y="{cy}" width="260" height="60"/></clipPath>'
+             f'<g transform="rotate(-14 {cx} {cy})"><ellipse cx="{cx}" cy="{cy}" rx="120" ry="34" fill="none" '
+             f'stroke="{ORANGE}" stroke-width="1.6" clip-path="url(#front)"/></g>')
+    s.append(f'<defs><radialGradient id="moon" cx=".38" cy=".32" r=".9"><stop offset="0" stop-color="#f2f2f4"/>'
+             f'<stop offset=".6" stop-color="#a7abb4"/><stop offset="1" stop-color="#3b3f48"/></radialGradient></defs>')
+    s.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="#ffffff" stroke-opacity=".18"/>')
     s.append('</svg>')
     return "\n".join(s)
 
