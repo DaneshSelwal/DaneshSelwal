@@ -2,7 +2,7 @@
 
 ### Hi, I'm Danesh 👋
 
-Civil engineer working on AI and uncertainty quantification.
+Engineer working on AI and uncertainty quantification.
 
 ### 📊 GitHub stats
 
