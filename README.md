@@ -1,4 +1,6 @@
-<img src="assets/banner.svg" width="100%" alt="Danesh Selwal, Artemis II tribute. Civil engineer building AI that knows when it might be wrong. Orion flies a free-return path around the Moon.">
+<img src="assets/hero.svg" width="100%" alt="Artemis II tribute: the crew portrait of Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen rebuilt block by block, beside the Moon and Orion's path">
+
+<img src="assets/banner.svg" width="100%" alt="Danesh Selwal, flight engineer profile. Civil engineer building AI that knows when it might be wrong. Orion flies home on a predicted path with an uncertainty band.">
 
 <p align="center">
   <img src="https://img.shields.io/badge/%F0%9F%9A%80%20CURRENTLY-Graduate%20Engineer%20Trainee%20%40%20L%26T%20Renewables%20%C2%B7%20Tashkent-ff6b1a?style=for-the-badge&labelColor=0b1d3a" alt="Currently: Graduate Engineer Trainee at L&T Renewables, Tashkent">
@@ -8,8 +10,6 @@
 <p align="center">
   <a href="https://github.com/DaneshSelwal"><img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=600&size=20&duration=3000&pause=1000&color=FF8A3D&center=true&vCenter=true&width=700&lines=T-minus+10%E2%80%A6+Hi%2C+I'm+Danesh+%F0%9F%91%8B;Go+for+TLI%3A+civil+engineer+%C3%97+AI+%C3%97+uncertainty;Teaching+AI+to+say+%22I'm+not+sure%22;Honest+margins%2C+like+any+good+flight+plan+%F0%9F%8C%95" alt="Hi, I'm Danesh. Civil engineer × AI × uncertainty."></a>
 </p>
-
-<img src="assets/crew-pixel.svg" width="100%" alt="Pixel-block rebuild of the Artemis II crew portrait: Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen">
 
 <img src="assets/header-about.svg" width="100%" alt="About me">
 

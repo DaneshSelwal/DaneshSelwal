@@ -2,8 +2,8 @@
 
     python3 scripts/make_artemis.py assets
 
-Writes banner.svg, crew-pixel.svg, header-<id>.svg and footer.svg.
-crew-pixel.svg is a block-by-block (voxel style) rebuild of the Artemis II crew
+Writes hero.svg, banner.svg, header-<id>.svg and footer.svg.
+hero.svg is a block-by-block (voxel style) rebuild of the Artemis II crew
 portrait in scripts/data/artemis2-crew.jpg and needs Pillow.
 """
 import os, random, sys
@@ -91,7 +91,7 @@ def banner():
     W, H = 1200, 360
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
          f'aria-label="Danesh Selwal, Artemis II tribute. Civil engineer building AI that knows when it might be wrong. '
-         f'Orion flies a free-return path around the Moon.">']
+         f'Orion flies home on a predicted path with an uncertainty band.">']
     s.append(f'''<defs>{GLOW}{body_defs()}
 <radialGradient id="bg" cx=".72" cy=".45" r="1"><stop offset="0" stop-color="{SPACE1}"/><stop offset="1" stop-color="{SPACE0}"/></radialGradient>
 <linearGradient id="name" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffe2c8"/><stop offset="1" stop-color="{ORANGE}"/></linearGradient>
@@ -103,35 +103,36 @@ def banner():
              f'<ellipse cx="120" cy="40" rx="220" ry="80" fill="#0e3a7a" opacity=".35"/></g>')
     s.append(stars(W, H, 170, 11))
 
-    # free-return trajectory: Earth -> behind the Moon -> back to Earth (figure-8)
-    ex, ey, er = 700, 200, 46
-    mx, my, mr = 1085, 165, 30
-    path = (f"M{ex + 52},{ey + 18} C{ex + 160},{ey + 70} {mx - 170},{my - 95} {mx - 10},{my - 50} "
-            f"C{mx + 45},{my - 38} {mx + 72},{my + 5} {mx + 45},{my + 40} "
-            f"C{mx + 20},{my + 70} {mx - 80},{my + 60} {mx - 160},{my + 25} "
-            f"C{mx - 260},{my - 20} {ex + 140},{ey - 80} {ex + 52},{ey - 30} "
-            f"C{ex + 30},{ey - 18} {ex + 40},{ey + 10} {ex + 52},{ey + 18}")
-    s.append(earth(ex, ey, er))
-    s.append(moon(mx, my, mr))
-    s.append(f'<path d="{path}" fill="none" stroke="url(#traj)" stroke-width="1.6" stroke-dasharray="5 6" opacity=".75">'
-             f'<animate attributeName="stroke-dashoffset" values="0;-110" dur="4s" repeatCount="indefinite"/></path>')
-    # Orion flying the path, with a glowing wake
-    s.append(f'<g filter="url(#glow)"><g>{orion(1.25)}'
-             f'<animateMotion dur="16s" repeatCount="indefinite" rotate="auto" path="{path}"/></g></g>')
-    # labels
-    s.append(f'<g font-family="{MONO}" font-size="11" letter-spacing="1" fill="{SOFT}">'
-             f'<text x="{ex}" y="{ey + er + 24}" text-anchor="middle">EARTH</text>'
-             f'<text x="{mx}" y="{my + mr + 50}" text-anchor="middle">MOON · FAR SIDE FLYBY</text>'
-             f'<text x="{(ex + mx) / 2 + 10:.0f}" y="{H - 26}" text-anchor="middle" fill="{ORANGE2}">'
-             f'LAUNCH ✓  TLI ✓  LUNAR FLYBY ✓  SPLASHDOWN ✓</text></g>')
+    # flight-dynamics plot: Orion's predicted return path with a widening uncertainty cone,
+    # the same idea as my research (a prediction plus an honest range)
+    import math
+    x0, x1, yb = 690, 1140, 175
+    pts = [(x0 + (x1 - x0) * t, yb - 70 * math.sin(math.pi * t * .9) + 40 * t) for t in [i / 40 for i in range(41)]]
+    up = " ".join(f"{x:.1f},{y - 6 - 58 * t:.1f}" for (x, y), t in zip(pts, [i / 40 for i in range(41)]))
+    lo = " ".join(f"{x:.1f},{y + 6 + 58 * t:.1f}" for (x, y), t in reversed(list(zip(pts, [i / 40 for i in range(41)]))))
+    mid = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    s.append(f'<g font-family="{MONO}" font-size="10.5" letter-spacing="1" fill="{SOFT}">'
+             + "".join(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{SOFT}" stroke-opacity=".12"/>' for y in range(70, 300, 40))
+             + f'<text x="{x0}" y="56" fill="{ORANGE2}">FLIGHT DYNAMICS · PREDICTED PATH ± 95% INTERVAL</text></g>')
+    s.append(f'<polygon points="{up} {lo}" fill="{BLUE}" fill-opacity=".16" stroke="{BLUE}" stroke-opacity=".45"/>')
+    s.append(f'<path d="{mid}" fill="none" stroke="{ORANGE}" stroke-width="2.4" stroke-dasharray="7 6" filter="url(#glow)">'
+             f'<animate attributeName="stroke-dashoffset" values="0;-130" dur="4s" repeatCount="indefinite"/></path>')
+    s.append(f'<g filter="url(#glow)"><g>{orion(1.4)}<animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="{mid}"/></g></g>')
+    s.append(moon(x0 - 2, yb + 10, 18))
+    s.append(f'<g transform="translate({x1 + 4} {pts[-1][1]:.1f})"><circle r="18" fill="url(#earth)"/><circle r="24" fill="url(#atmo)"/></g>')
+    s.append(f'<g font-family="{MONO}" font-size="10.5" letter-spacing="1" fill="{SOFT}">'
+             f'<text x="{x0 - 2}" y="{yb + 46}" text-anchor="middle">MOON</text>'
+             f'<text x="{x1 + 4}" y="{pts[-1][1] + 44:.0f}" text-anchor="middle">EARTH</text>'
+             f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 30}" text-anchor="middle" fill="{ORANGE2}">'
+             f'A PREDICTION IS ONLY AS GOOD AS ITS ERROR BARS</text></g>')
 
     # text block
     s.append(f'<g font-family="{SANS}">')
     s.append(f'<g font-family="{MONO}" font-size="12.5" letter-spacing="1.2">'
-             f'<rect x="60" y="34" width="372" height="28" rx="14" fill="{ORANGE}" fill-opacity=".10" stroke="{ORANGE}" stroke-opacity=".7"/>'
+             f'<rect x="60" y="34" width="360" height="28" rx="14" fill="{ORANGE}" fill-opacity=".10" stroke="{ORANGE}" stroke-opacity=".7"/>'
              f'<circle cx="78" cy="48" r="4.5" fill="{GREEN}"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></circle>'
              f'<text x="92" y="52.5" fill="{INK}"><tspan font-weight="700">ARTEMIS II</tspan>'
-             f'<tspan fill="{SOFT}"> · TRIBUTE FLIGHT · GO FOR TLI</tspan></text></g>')
+             f'<tspan fill="{SOFT}"> · FLIGHT ENGINEER PROFILE</tspan></text></g>')
     s.append(f'<text x="58" y="140" font-size="66" font-weight="800" fill="url(#name)" filter="url(#glow)">Danesh Selwal</text>')
     s.append(f'<text x="62" y="184" font-size="21" fill="{INK}" opacity=".92">Building AI that knows when it might be wrong,</text>')
     s.append(f'<text x="62" y="212" font-size="21" fill="{INK}" opacity=".92">for <tspan fill="{ORANGE2}" font-weight="700">civil engineering</tspan> '
@@ -149,84 +150,96 @@ def banner():
     return "\n".join(s)
 
 
-# ------------------------------------------------------- pixel-art crew ---
-def crew_pixel():
+# ------------------------------------------------------------ hero banner ---
+def hero():
+    """Top banner: the Artemis II crew rebuilt block by block, with the Moon and Orion's path."""
     from PIL import Image
-    N, B = 80, 5                      # 80 x 80 blocks of 5 px
+    N, B = 96, 5                      # 96 x 96 blocks of 5 px = 480 px
     im = Image.open(os.path.join(HERE, "data", "artemis2-crew.jpg")).convert("RGB")
-    small = im.resize((N, N), Image.LANCZOS)
-    q = small.quantize(colors=40, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    q = im.resize((N, N), Image.LANCZOS).quantize(colors=44, method=Image.Quantize.MEDIANCUT,
+                                                   dither=Image.Dither.NONE).convert("RGB")
     px = q.load()
-
-    W, H = 900, 446
-    PX, PY = 26, 23                   # portrait origin
-    S = N * B                         # 400
     rows = []
     for y in range(N):
-        x, row = 0, []
+        x = 0
         while x < N:
             c, x0 = px[x, y], x
             while x < N and px[x, y] == c:
                 x += 1
-            row.append(f'<rect x="{x0 * B}" y="{y * B}" width="{(x - x0) * B}" height="{B}" fill="#{c[0]:02x}{c[1]:02x}{c[2]:02x}"/>')
-        rows.append("".join(row))
+            rows.append(f'<rect x="{x0 * B}" y="{y * B}" width="{(x - x0) * B}" height="{B}" fill="#{c[0]:02x}{c[1]:02x}{c[2]:02x}"/>')
 
+    W, H = 1200, 560
+    S, PX, PY = N * B, 40, 40
     # "build" animation: blocks stack up row by row from the bottom, hold, repeat
-    dur, build = 16, 4.0
-    vals, kts = [], []
-    for i in range(N + 1):
-        vals.append(f"{(N - i) * B}")
-        kts.append(f"{build * i / N / dur:.4f}")
-    vals += [f"{0}", f"{S}"]
-    kts += [f"{(dur - .6) / dur:.4f}", "1"]
-    clip = (f'<clipPath id="build"><rect x="0" y="0" width="{S}" height="{S}">'
-            f'<animate attributeName="y" calcMode="discrete" values="{";".join(vals)}" keyTimes="{";".join(kts)}" '
-            f'dur="{dur}s" repeatCount="indefinite"/></rect></clipPath>')
-    scan = (f'<rect x="-4" y="0" width="{S + 8}" height="2.5" fill="{ORANGE}" filter="url(#glow)" opacity=".9">'
-            f'<animate attributeName="y" calcMode="discrete" values="{";".join(vals)}" keyTimes="{";".join(kts)}" '
-            f'dur="{dur}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;{build / dur:.4f};{(build + .3) / dur:.4f};1" '
-            f'dur="{dur}s" repeatCount="indefinite"/></rect>')
+    dur, build = 16, 4.5
+    vals = [f"{(N - i) * B}" for i in range(N + 1)] + ["0", f"{S}"]
+    kts = [f"{build * i / N / dur:.4f}" for i in range(N + 1)] + [f"{(dur - .6) / dur:.4f}", "1"]
+    anim = f'calcMode="discrete" values="{";".join(vals)}" keyTimes="{";".join(kts)}" dur="{dur}s" repeatCount="indefinite"'
     bevel = (f'<pattern id="bevel" width="{B}" height="{B}" patternUnits="userSpaceOnUse">'
-             f'<path d="M0,0 H{B} V1 H1 V{B} H0z" fill="#fff" opacity=".18"/>'
-             f'<path d="M{B},0 V{B} H0 V{B - 1} H{B - 1} V0z" fill="#000" opacity=".28"/></pattern>')
+             f'<path d="M0,0 H{B} V1 H1 V{B} H0z" fill="#fff" opacity=".16"/>'
+             f'<path d="M{B},0 V{B} H0 V{B - 1} H{B - 1} V0z" fill="#000" opacity=".26"/></pattern>')
 
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         f'aria-label="Pixel-block rebuild of the Artemis II crew portrait: Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen.">']
-    s.append(f'''<defs>{GLOW}{bevel}{clip}
-<linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="{SPACE1}"/><stop offset="1" stop-color="{SPACE0}"/></linearGradient>
-<radialGradient id="spot" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#14407e" stop-opacity=".7"/><stop offset="1" stop-color="#14407e" stop-opacity="0"/></radialGradient>
-<clipPath id="c"><rect width="{W}" height="{H}" rx="18"/></clipPath></defs>''')
-    s.append(f'<g clip-path="url(#c)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{stars(W, H, 110, 41)}</g>')
-    s.append(f'<g transform="translate({PX} {PY})">'
-             f'<rect width="{S}" height="{S}" rx="6" fill="url(#spot)"/>'
-             f'<g clip-path="url(#build)">{"".join(rows)}'
-             f'<rect width="{S}" height="{S}" fill="url(#bevel)"/></g>{scan}'
-             # HUD corner brackets
-             f'<g fill="none" stroke="{ORANGE}" stroke-width="2" opacity=".85">'
-             f'<path d="M-8,18 V-8 H18"/><path d="M{S - 18},-8 H{S + 8} V18"/>'
-             f'<path d="M-8,{S - 18} V{S + 8} H18"/><path d="M{S - 18},{S + 8} H{S + 8} V{S - 18}"/></g></g>')
+         f'aria-label="Artemis II tribute: the crew portrait of Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen '
+         f'rebuilt block by block, beside the Moon and Orion\'s free-return path.">']
+    s.append(f'''<defs>{GLOW}{body_defs()}{bevel}
+<clipPath id="build"><rect x="0" y="0" width="{S}" height="{S}"><animate attributeName="y" {anim}/></rect></clipPath>
+<radialGradient id="bg" cx=".75" cy=".25" r="1.1"><stop offset="0" stop-color="#0f2f5c"/><stop offset=".55" stop-color="{SPACE1}"/><stop offset="1" stop-color="{SPACE0}"/></radialGradient>
+<linearGradient id="word" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ffd9bd"/><stop offset="1" stop-color="{ORANGE}"/></linearGradient>
+<clipPath id="card"><rect width="{W}" height="{H}" rx="20"/></clipPath></defs>''')
+    s.append('<g clip-path="url(#card)">')
+    s.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
+    s.append(f'<g filter="url(#haze)"><ellipse cx="1000" cy="90" rx="240" ry="120" fill="#2a6fd6" opacity=".28"/>'
+             f'<ellipse cx="760" cy="520" rx="300" ry="70" fill="{ORANGE}" opacity=".14"/></g>')
+    s.append(stars(W, H, 190, 17, x0=PX + S))
+    # the Moon rising from the top-right corner, with Orion looping round its far side
+    mx, my, mr = 1128, 58, 46
+    s.append(f'<circle cx="{mx}" cy="{my}" r="{mr * 1.35:.0f}" fill="#ffffff" opacity=".05"/>' + moon(mx, my, mr))
+    loop = (f"M{mx - 150},{my + 30} C{mx - 120},{my - 60} {mx + 40},{my - 70} {mx + 62},{my - 10} "
+            f"C{mx + 80},{my + 40} {mx + 20},{my + 75} {mx - 40},{my + 62} "
+            f"C{mx - 90},{my + 52} {mx - 160},{my + 80} {mx - 150},{my + 30}")
+    s.append(f'<path d="{loop}" fill="none" stroke="url(#traj)" stroke-width="1.6" stroke-dasharray="5 6" opacity=".75">'
+             f'<animate attributeName="stroke-dashoffset" values="0;-110" dur="4s" repeatCount="indefinite"/></path>')
+    s.append(f'<g filter="url(#glow)"><g>{orion(1.4)}<animateMotion dur="12s" repeatCount="indefinite" rotate="auto" path="{loop}"/></g></g>')
 
-    # right-hand mission card
-    tx = PX + S + 40
+    # pixel crew
+    s.append(f'<g transform="translate({PX} {PY})">'
+             f'<rect x="-10" y="-10" width="{S + 20}" height="{S + 20}" rx="10" fill="#000" opacity=".35"/>'
+             f'<g clip-path="url(#build)">{"".join(rows)}<rect width="{S}" height="{S}" fill="url(#bevel)"/></g>'
+             f'<rect x="-4" y="0" width="{S + 8}" height="3" fill="{ORANGE}" filter="url(#glow)"><animate attributeName="y" {anim}/>'
+             f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;{build / dur:.4f};{(build + .3) / dur:.4f};1" dur="{dur}s" repeatCount="indefinite"/></rect>'
+             f'<g fill="none" stroke="{ORANGE}" stroke-width="2.5">'
+             f'<path d="M-14,22 V-14 H22"/><path d="M{S - 22},-14 H{S + 14} V22"/>'
+             f'<path d="M-14,{S - 22} V{S + 14} H22"/><path d="M{S - 22},{S + 14} H{S + 14} V{S - 22}"/></g>'
+             f'<text x="0" y="{S + 34}" font-family="{MONO}" font-size="11" letter-spacing="1.6" fill="{SOFT}">'
+             f'CREW PORTRAIT · REBUILT IN {N}×{N} BLOCKS</text></g>')
+
+    # mission panel
+    tx = PX + S + 60
     s.append(f'<g font-family="{SANS}">')
-    s.append(f'<text x="{tx}" y="66" font-family="{MONO}" font-size="12" letter-spacing="2" fill="{ORANGE2}">CREW MANIFEST · BUILT BLOCK BY BLOCK</text>')
-    s.append(f'<text x="{tx}" y="104" font-size="30" font-weight="800" fill="{INK}">The Artemis II crew</text>')
-    s.append(f'<text x="{tx}" y="130" font-size="14" fill="{SOFT}">First people to fly around the Moon since Apollo 17 (1972)</text>')
-    crew = [("Reid Wiseman", "Commander", "NASA"), ("Victor Glover", "Pilot", "NASA"),
-            ("Christina Koch", "Mission Specialist", "NASA"), ("Jeremy Hansen", "Mission Specialist", "CSA")]
-    y = 170
-    for name, role, agency in crew:
-        s.append(f'<rect x="{tx}" y="{y}" width="396" height="40" rx="10" fill="#ffffff" fill-opacity=".04" stroke="{BLUE}" stroke-opacity=".35"/>'
-                 f'<rect x="{tx}" y="{y}" width="5" height="40" rx="2" fill="{ORANGE}"/>'
-                 f'<text x="{tx + 18}" y="{y + 26}" font-size="16" font-weight="700" fill="{INK}">{name}</text>'
-                 f'<text x="{tx + 380}" y="{y + 25}" font-family="{MONO}" font-size="11.5" letter-spacing=".8" fill="{SOFT}" text-anchor="end">'
-                 f'{role.upper()} · <tspan fill="{ORANGE2}">{agency}</tspan></text>')
-        y += 50
-    s.append(f'<text x="{tx}" y="{y + 20}" font-size="14.5" fill="{INK}" opacity=".9">They flew on engineering margins of safety.</text>')
-    s.append(f'<text x="{tx}" y="{y + 42}" font-size="14.5" fill="{INK}" opacity=".9">I build AI that <tspan fill="{ORANGE2}" font-weight="700">reports its margins too.</tspan></text>')
-    s.append('</g>')
-    s.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="{ORANGE}" stroke-opacity=".4"/>')
+    s.append(f'<g font-family="{MONO}" font-size="12.5" letter-spacing="1.4">'
+             f'<rect x="{tx}" y="64" width="300" height="28" rx="14" fill="{ORANGE}" fill-opacity=".12" stroke="{ORANGE}" stroke-opacity=".75"/>'
+             f'<circle cx="{tx + 18}" cy="78" r="4.5" fill="{GREEN}"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></circle>'
+             f'<text x="{tx + 32}" y="82.5" fill="{INK}">CREWED LUNAR FLYBY · ORION</text></g>')
+    s.append(f'<text x="{tx - 4}" y="184" font-size="88" font-weight="900" letter-spacing="-2" fill="url(#word)" filter="url(#glow)">ARTEMIS II</text>')
+    s.append(f'<rect x="{tx}" y="204" width="90" height="5" rx="2" fill="{ORANGE}"/><rect x="{tx + 96}" y="204" width="40" height="5" rx="2" fill="{BLUE}"/>'
+             f'<rect x="{tx + 142}" y="204" width="16" height="5" rx="2" fill="{RED}"/>')
+    s.append(f'<text x="{tx}" y="246" font-size="20" fill="{INK}" opacity=".94">Four astronauts, around the Moon and home.</text>')
+    s.append(f'<text x="{tx}" y="272" font-size="15" fill="{SOFT}">The first crew to fly to the Moon since Apollo 17 in 1972.</text>')
+    crew = [("Reid Wiseman", "COMMANDER"), ("Victor Glover", "PILOT"),
+            ("Christina Koch", "MISSION SPECIALIST"), ("Jeremy Hansen", "MISSION SPECIALIST · CSA")]
+    for i, (name, role) in enumerate(crew):
+        x, y = tx + (i % 2) * 272, 304 + (i // 2) * 68
+        s.append(f'<rect x="{x}" y="{y}" width="260" height="56" rx="10" fill="#ffffff" fill-opacity=".045" stroke="{BLUE}" stroke-opacity=".35"/>'
+                 f'<rect x="{x}" y="{y}" width="5" height="56" rx="2" fill="{ORANGE}"/>'
+                 f'<text x="{x + 18}" y="{y + 25}" font-size="17" font-weight="700" fill="{INK}">{name}</text>'
+                 f'<text x="{x + 18}" y="{y + 44}" font-family="{MONO}" font-size="10.5" letter-spacing="1.2" fill="{ORANGE2}">{role}</text>')
+    s.append(f'<text x="{tx}" y="470" font-size="15" fill="{INK}" opacity=".9">They flew on engineering margins of safety.</text>'
+             f'<text x="{tx}" y="494" font-size="15" fill="{INK}" opacity=".9">I build AI that <tspan fill="{ORANGE2}" font-weight="700">reports its margins too.</tspan></text>')
+    s.append(f'<text x="{tx}" y="{PY + S + 34}" font-family="{MONO}" font-size="11" letter-spacing="1.6" fill="{ORANGE2}">'
+             f'LAUNCH ✓  TLI ✓  LUNAR FLYBY ✓  SPLASHDOWN ✓</text>')
+    s.append('</g></g>')
+    s.append(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="20" fill="none" stroke="{ORANGE}" stroke-opacity=".45"/>')
     s.append('</svg>')
     return "\n".join(s)
 
@@ -308,7 +321,7 @@ HEADERS = [("about", "About me", ORANGE, 1),
            ("toolkit", "Toolkit", MOON, 4)]
 
 open(os.path.join(out, "banner.svg"), "w", encoding="utf-8").write(banner())
-open(os.path.join(out, "crew-pixel.svg"), "w", encoding="utf-8").write(crew_pixel())
+open(os.path.join(out, "hero.svg"), "w", encoding="utf-8").write(hero())
 for n, (key, title, col, seed) in enumerate(HEADERS):
     open(os.path.join(out, f"header-{key}.svg"), "w", encoding="utf-8").write(header(n, title, col, seed))
 open(os.path.join(out, "footer.svg"), "w", encoding="utf-8").write(footer())

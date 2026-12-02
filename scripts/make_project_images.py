@@ -14,9 +14,9 @@ os.makedirs(out, exist_ok=True)
 os.makedirs(dl, exist_ok=True)
 
 W, H = 800, 420
-SPACE0, SPACE1 = "#03040f", "#120c38"
-VIOLET, CYAN, PINK, GOLD, GREEN = "#8b7bff", "#5ee7ff", "#ff7ad9", "#ffd27a", "#5dffa8"
-INK, SOFT = "#f4f2ff", "#b9b4e6"
+SPACE0, SPACE1 = "#02040a", "#0b2447"
+VIOLET, CYAN, PINK, GOLD, GREEN = "#4fa3ff", "#9fd3ff", "#ff6b1a", "#ffa04d", "#5dffa8"  # Artemis II palette
+INK, SOFT = "#f3f6ff", "#9fb3d1"
 SANS = "'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif"
 MONO = "'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace"
 RAW = "https://raw.githubusercontent.com/DaneshSelwal/"
@@ -65,7 +65,7 @@ def figures():
         glow = Image.new("L", c.size, 0)
         ImageDraw.Draw(glow).rounded_rectangle((x0 - 6, y0 - 6, x0 + sw + 6, y0 + sh + 6), 34, fill=150)
         glow = glow.filter(ImageFilter.GaussianBlur(22))
-        c = Image.composite(Image.new("RGB", c.size, (139, 123, 255)), c, glow)
+        c = Image.composite(Image.new("RGB", c.size, (255, 107, 26)), c, glow)
         sheet = Image.new("L", c.size, 0)
         ImageDraw.Draw(sheet).rounded_rectangle((x0, y0, x0 + sw, y0 + sh), 28, fill=255)
         c = Image.composite(Image.new("RGB", c.size, "white"), c, sheet)
@@ -73,34 +73,53 @@ def figures():
         for p in ps:
             c.paste(p, (x, y0 + 24))
             x += p.width + gap
-        ImageDraw.Draw(c).rounded_rectangle((2, 2, W * 2 - 3, H * 2 - 3), 44, outline=(139, 123, 255), width=4)
+        ImageDraw.Draw(c).rounded_rectangle((2, 2, W * 2 - 3, H * 2 - 3), 44, outline=(255, 107, 26), width=4)
         corner = Image.new("L", c.size, 0)
         ImageDraw.Draw(corner).rounded_rectangle((0, 0, W * 2 - 1, H * 2 - 1), 44, fill=255)
         c = c.convert("RGBA"); c.putalpha(corner)
         c.resize((W, H), Image.LANCZOS).save(os.path.join(out, name), optimize=True)
 
+    def existing(name):
+        """Fallback when a source figure has moved: reuse the white sheet of the current image."""
+        im = Image.open(os.path.join(out, name)).convert("RGB")
+        g = im.convert("L")
+        white = lambda xs, ys: sum(g.getpixel((x, y)) > 235 for x in xs for y in ys)
+        rows = [y for y in range(im.height) if white(range(im.width), [y]) > im.width * .5]
+        cols = [x for x in range(im.width) if white([x], range(im.height)) > im.height * .3]
+        # step inside the white sheet to the panels themselves
+        return [trim(im.crop((cols[0] + 10, rows[0] + 10, cols[-1] - 10, rows[-1] - 10)))]
+
+    def build(name, make):
+        try:
+            panels = make()
+        except Exception as e:  # moved upstream: keep the current picture, just reframe it
+            print(f"{name}: source unavailable ({e}); reframing existing image")
+            panels = existing(name)
+        frame(panels, name)
+
     # DIAS hyperspectral: scene, ground truth, model map
     sv = "DIAS-65Band-Hyperspectral-UQ/main/baseline/results/scene_visualizations/"
-    frame([trim(strip_title(get(f"dias_{k}.png", sv + f), .07)) for k, f in
-           [("rgb", "scene_rgb.png"), ("gt", "ground_truth_label_map.png"), ("gfnet", "GFNet_initial_classification.png")]],
-          "dias.png")
+    build("dias.png", lambda: [trim(strip_title(get(f"dias_{k}.png", sv + f), .07)) for k, f in
+          [("rgb", "scene_rgb.png"), ("gt", "ground_truth_label_map.png"), ("gfnet", "GFNet_initial_classification.png")]])
 
     # 6-band overview: scene, truth, one model (cut out of the 5-panel figure)
-    ov = get("six.png", "Classification_Uncertainty_Quantification_Analysis/main/Classification/baseline/results/"
-                        "scene_visualizations/combined_initial_classification_overview.png")
-    body = ov.crop((0, int(ov.height * .03), ov.width, int(ov.height * .80)))
-    cols = [i for i in range(body.width) if min(body.crop((i, body.height // 3, i + 1, 2 * body.height // 3)).convert("L").getdata()) < 235]
-    runs, start = [], cols[0]
-    for a, b in zip(cols, cols[1:] + [None]):
-        if b is None or b - a > 8:
-            runs.append((start, a)); start = b
-    runs = [r for r in runs if r[1] - r[0] > body.width * .1]
-    pick = [runs[i] for i in (0, 1, 3)] if len(runs) >= 4 else runs[:3]
-    frame([trim(body.crop((a, 0, b + 1, body.height))) for a, b in pick], "classification.png")
+    def six():
+        ov = get("six.png", "Classification_Uncertainty_Quantification_Analysis/main/Classification/baseline/results/"
+                            "scene_visualizations/combined_initial_classification_overview.png")
+        body = ov.crop((0, int(ov.height * .03), ov.width, int(ov.height * .80)))
+        cols = [i for i in range(body.width) if min(body.crop((i, body.height // 3, i + 1, 2 * body.height // 3)).convert("L").getdata()) < 235]
+        runs, start = [], cols[0]
+        for a, b in zip(cols, cols[1:] + [None]):
+            if b is None or b - a > 8:
+                runs.append((start, a)); start = b
+        runs = [r for r in runs if r[1] - r[0] > body.width * .1]
+        pick = [runs[i] for i in (0, 1, 3)] if len(runs) >= 4 else runs[:3]
+        return [trim(body.crop((a, 0, b + 1, body.height))) for a, b in pick]
+    build("classification.png", six)
 
     # Singrauli LULC: the three classified maps + legend
-    lu = get("lulc.png", "LULC_Classification_Singrauli_region/updated_version1/Results/Comparison Results/Classified Images.png")
-    frame([trim(strip_title(lu, .08))], "lulc.png")
+    build("lulc.png", lambda: [trim(strip_title(get("lulc.png", "LULC_Classification_Singrauli_region/updated_version1/"
+                                                    "Results/Comparison Results/Classified Images.png"), .08))])
 
 
 # ----------------------------------------------------------------- covers ---
@@ -122,7 +141,7 @@ def svg(name, label, body, seed, accent=VIOLET):
 <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
 <clipPath id="card"><rect width="{W}" height="{H}" rx="22"/></clipPath></defs>
 <g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>
-<g filter="url(#haze)"><ellipse cx="600" cy="120" rx="200" ry="110" fill="{accent}" opacity=".35"/><ellipse cx="160" cy="360" rx="200" ry="80" fill="#00b4d8" opacity=".18"/></g>
+<g filter="url(#haze)"><ellipse cx="600" cy="120" rx="200" ry="110" fill="{accent}" opacity=".35"/><ellipse cx="160" cy="360" rx="200" ry="80" fill="#ff6b1a" opacity=".18"/></g>
 {stars(90, seed)}{body}</g>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="none" stroke="{accent}" stroke-opacity=".5" stroke-width="2"/>
 </svg>'''
@@ -186,13 +205,13 @@ def helios():
         y = 300 + r * 26
         for c in range(7):
             x = 70 + c * 90 + r * 18
-            b.append(f'<polygon points="{x},{y} {x + 70},{y} {x + 60},{y + 18} {x - 10},{y + 18}" fill="#2a3a8f" stroke="{CYAN}" stroke-opacity=".6"/>'
+            b.append(f'<polygon points="{x},{y} {x + 70},{y} {x + 60},{y + 18} {x - 10},{y + 18}" fill="#1d3b6b" stroke="{CYAN}" stroke-opacity=".6"/>'
                      f'<line x1="{x + 35}" y1="{y}" x2="{x + 25}" y2="{y + 18}" stroke="{CYAN}" stroke-opacity=".35"/>')
     # sun glint sweeping over panels
     b.append(f'<rect x="-120" y="296" width="70" height="124" fill="#fff" opacity=".12" transform="skewX(-20)">'
              f'<animate attributeName="x" values="-120;900" dur="5s" repeatCount="indefinite"/></rect>')
     # battery
-    b.append(f'<g transform="translate(690 214)"><rect width="70" height="56" rx="6" fill="#141236" stroke="{GREEN}" stroke-width="2"/>'
+    b.append(f'<g transform="translate(690 214)"><rect width="70" height="56" rx="6" fill="#0c2246" stroke="{GREEN}" stroke-width="2"/>'
              f'<rect x="70" y="20" width="6" height="16" fill="{GREEN}"/><rect x="6" y="6" width="20" height="44" rx="3" fill="{GREEN}">'
              f'<animate attributeName="width" values="10;58;10" dur="6s" repeatCount="indefinite"/></rect></g>')
     # AI agent crew with speech bubbles
@@ -214,7 +233,7 @@ def colab():
     b = []
     # agent (left)
     b.append(f'<g transform="translate(150 215)"><circle r="62" fill="{VIOLET}" fill-opacity=".15" stroke="{VIOLET}" stroke-width="2"/>'
-             f'<rect x="-34" y="-26" width="68" height="50" rx="14" fill="#1a1450" stroke="{CYAN}" stroke-width="2"/>'
+             f'<rect x="-34" y="-26" width="68" height="50" rx="14" fill="#0e2a52" stroke="{CYAN}" stroke-width="2"/>'
              f'<circle cx="-13" cy="-2" r="6" fill="{CYAN}"><animate attributeName="r" values="6;2;6" dur="3s" repeatCount="indefinite"/></circle>'
              f'<circle cx="13" cy="-2" r="6" fill="{CYAN}"><animate attributeName="r" values="6;2;6" dur="3s" repeatCount="indefinite"/></circle>'
              f'<line x1="0" y1="-26" x2="0" y2="-42" stroke="{CYAN}" stroke-width="2"/><circle cy="-46" r="5" fill="{PINK}" filter="url(#glow)"/>'
@@ -226,7 +245,7 @@ def colab():
         b.append(f'<circle r="5" fill="{GOLD}" filter="url(#glow)"><animateMotion dur="2.4s" begin="{n * .8}s" repeatCount="indefinite" path="M220,215 C330,150 430,280 540,215"/></circle>')
     # notebook in a cloud (right)
     b.append(f'<g transform="translate(560 120)"><path d="M30,60 a40,40 0 0 1 70,-30 a50,50 0 0 1 90,20 a35,35 0 0 1 10,70 h-170 a30,30 0 0 1 0,-60z" fill="#ffffff" fill-opacity=".07" stroke="{SOFT}" stroke-opacity=".6" stroke-width="2"/>'
-             f'<rect x="20" y="70" width="180" height="140" rx="12" fill="#0f0c2e" stroke="{GOLD}" stroke-width="2"/>')
+             f'<rect x="20" y="70" width="180" height="140" rx="12" fill="#081a33" stroke="{GOLD}" stroke-width="2"/>')
     for i, w in enumerate([120, 90, 140, 70]):
         y = 92 + i * 28
         b.append(f'<text x="34" y="{y + 5}" font-family="{MONO}" font-size="12" fill="{SOFT}">[{i + 1}]</text>'
@@ -280,7 +299,7 @@ def crew():
         return (f'<g transform="translate({x} 100)"><circle r="44" fill="{col}" fill-opacity=".14" stroke="{col}" stroke-width="2"/>'
                 f'<ellipse rx="66" ry="16" fill="none" stroke="{col}" stroke-opacity=".5" transform="rotate(-15)"/>'
                 f'<circle r="5" fill="#fff" filter="url(#glow)"><animateMotion dur="{4 + seed}s" repeatCount="indefinite" path="M-66,0 a66,16 0 1,0 132,0 a66,16 0 1,0 -132,0" /></circle>'
-                f'<path d="M-18,-6 a18,18 0 0 1 36,0 v12 a8,8 0 0 1 -8,8 h-20 a8,8 0 0 1 -8,-8z" fill="#1a1450" stroke="{col}" stroke-width="2"/>'
+                f'<path d="M-18,-6 a18,18 0 0 1 36,0 v12 a8,8 0 0 1 -8,8 h-20 a8,8 0 0 1 -8,-8z" fill="#0e2a52" stroke="{col}" stroke-width="2"/>'
                 f'<rect x="-12" y="-8" width="24" height="12" rx="6" fill="{col}" opacity=".85"/>'
                 f'<text x="90" y="-4" font-family="{SANS}" font-size="26" font-weight="800" fill="{INK}">{name}</text>'
                 f'<text x="90" y="22" font-family="{SANS}" font-size="15" fill="{SOFT}">{sub}</text></g>')
@@ -291,7 +310,7 @@ def crew():
 <clipPath id="c"><rect width="{w}" height="{h}" rx="18"/></clipPath></defs>
 <g clip-path="url(#c)"><rect width="{w}" height="{h}" fill="url(#bg)"/>{stars(60, 81, h)}</g>
 <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="18" fill="none" stroke="{VIOLET}" stroke-opacity=".5" stroke-width="2"/>
-<text x="{w / 2}" y="30" font-family="{SANS}" font-size="13" letter-spacing="3" fill="{SOFT}" text-anchor="middle">MY FAVOURITE AI CO-PILOTS</text>
+<text x="{w / 2}" y="30" font-family="{SANS}" font-size="13" letter-spacing="3" fill="{SOFT}" text-anchor="middle">MISSION CONTROL · MY AI CO-PILOTS</text>
 {body}
 <text x="{w / 2}" y="174" font-family="{SANS}" font-size="13" font-style="italic" fill="{SOFT}" text-anchor="middle" opacity=".85">most of the projects below were built side by side with these two</text>
 </svg>'''
