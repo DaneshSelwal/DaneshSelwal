@@ -3,7 +3,7 @@
     python3 scripts/make_profile.py assets
 
 Writes hero.svg (Artemis II crew rebuilt in blocks, from scripts/data/artemis2-crew.jpg;
-needs Pillow), name.svg, header-<id>.svg, pins/<n>.svg, tools.svg, links/<id>.svg and footer.svg.
+needs Pillow), header-<id>.svg, pins/<n>.svg, tools.svg, links/<id>.svg and footer.svg.
 Every panel shares the same background, so stacked together they read as one page.
 """
 import os, random, sys, textwrap
@@ -47,7 +47,9 @@ def backdrop(w, h, seed, nstars=60):
     return (f'<rect width="{w}" height="{h}" fill="url(#bg)"/>'
             f'<g filter="url(#haze)"><ellipse cx="{w * .15:.0f}" cy="{h * .2:.0f}" rx="{w * .25:.0f}" ry="{h * .45:.0f}" fill="{VIOLET}" opacity=".25"/>'
             f'<ellipse cx="{w * .85:.0f}" cy="{h * .8:.0f}" rx="{w * .22:.0f}" ry="{h * .4:.0f}" fill="{MAGENTA}" opacity=".14"/></g>'
-            f'{stars(w, h, nstars, seed)}<rect width="{w}" height="{h}" fill="url(#scan)"/>')
+            f'<g>{stars(w, h, nstars, seed)}<g transform="translate({w} 0)">{stars(w, h, nstars, seed)}</g>'
+            f'<animateTransform attributeName="transform" type="translate" values="0 0;-{w} 0" dur="{max(30, w // 20)}s" repeatCount="indefinite"/></g>'
+            f'<rect width="{w}" height="{h}" fill="url(#scan)"/>')
 
 
 def defs(extra=""):
@@ -106,15 +108,11 @@ def hero():
              f'<stop offset=".91" stop-color="{BG0}" stop-opacity=".82"/><stop offset="1" stop-color="{BG0}" stop-opacity=".96"/></linearGradient>'
              f'<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BG0}" stop-opacity=".6"/>'
              f'<stop offset=".18" stop-color="{BG0}" stop-opacity="0"/></linearGradient>'
-             f'<linearGradient id="sweep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{CYAN}" stop-opacity="0"/>'
-             f'<stop offset=".5" stop-color="{CYAN}" stop-opacity=".22"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></linearGradient>')
+)
     b = [f'{"".join(blocks)}<rect width="{W}" height="{H}" fill="url(#bevel)"/>'
          f'<rect width="{W}" height="{H}" fill="url(#tint)"/><rect width="{W}" height="{H}" fill="url(#scan)"/>'
-         f'<rect y="-60" width="{W}" height="60" fill="url(#sweep)"><animate attributeName="y" values="-60;{H}" dur="6s" repeatCount="indefinite"/></rect>'
          f'<rect width="{W}" height="{H}" fill="url(#top)"/><rect width="{W}" height="{H}" fill="url(#fade)"/>']
     b.append(f'<text x="40" y="42" font-family="{MONO}" font-size="13" letter-spacing="4" fill="{CYAN}">// ARTEMIS_II.CREW</text>')
-    b.append(f'<text x="{W - 40}" y="42" font-family="{MONO}" font-size="13" letter-spacing="4" fill="{MAGENTA}" text-anchor="end">'
-             f'<tspan>● REC</tspan><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></text>')
     b.append(f'<g font-family="{SANS}" font-size="66" font-weight="900" letter-spacing="10">'
              f'<text x="37" y="{H - 82}" fill="{MAGENTA}" opacity=".8">ARTEMIS II</text>'
              f'<text x="43" y="{H - 78}" fill="{CYAN}" opacity=".8">ARTEMIS II</text>'
@@ -134,33 +132,15 @@ def hero():
                "".join(b), extra)
 
 
-# ------------------------------------------------------------------- name ---
-def name():
-    H = 300
-    sun = (f'<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{YELLOW}"/>'
-           f'<stop offset=".55" stop-color="#ff6b3d"/><stop offset="1" stop-color="{MAGENTA}"/></linearGradient>'
-           f'<mask id="bands"><rect width="{W}" height="{H}" fill="#fff"/>' +
-           "".join(f'<rect x="0" y="{150 + i * 14 + i * i * .8:.0f}" width="{W}" height="{2 + i * 1.6:.1f}" fill="#000"/>' for i in range(8)) +
-           '</mask>')
-    word = "DANESH"
-    glitch = lambda col, dx: (f'<text x="{W / 2 + dx}" y="196" fill="{col}" opacity=".85">{word}'
-                              f'<animate attributeName="x" calcMode="discrete" values="{W / 2 + dx};{W / 2 + dx * 3};{W / 2 + dx};{W / 2 + dx};{W / 2 - dx * 2};{W / 2 + dx}" '
-                              f'keyTimes="0;.06;.1;.7;.74;1" dur="5s" repeatCount="indefinite"/></text>')
-    b = [backdrop(W, H, 3, 70),
-         f'<circle cx="{W / 2}" cy="168" r="112" fill="url(#sun)" mask="url(#bands)" opacity=".9"/>',
-         grid_floor(W, 214, H - 214),
-         f'<g font-family="{SANS}" font-size="128" font-weight="900" letter-spacing="26" text-anchor="middle">'
-         f'{glitch(MAGENTA, -5)}{glitch(CYAN, 5)}'
-         f'<text x="{W / 2}" y="196" fill="#ffffff" filter="url(#glow)">{word}</text></g>']
-    return svg(W, H, "Danesh", "".join(b), sun)
-
-
 # ---------------------------------------------------------------- headers ---
 def header(title, sub, col):
     H = 76
     b = [backdrop(W, H, len(title), 25),
          f'<text x="40" y="47" font-family="{MONO}" font-size="22" font-weight="700" letter-spacing="4" fill="{col}" filter="url(#glow)">// {title}</text>',
          f'<line x1="{60 + len(title) * 17}" y1="40" x2="{W - 40 - len(sub) * 9}" y2="40" stroke="{col}" stroke-opacity=".5" stroke-dasharray="2 6"/>',
+         f'<rect x="0" y="38" width="70" height="4" rx="2" fill="{col}" filter="url(#glow)">'
+         f'<animate attributeName="x" values="{60 + len(title) * 17};{W - 110 - len(sub) * 9}" dur="3s" repeatCount="indefinite"/>'
+         f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" repeatCount="indefinite"/></rect>',
          f'<text x="{W - 40}" y="45" font-family="{MONO}" font-size="13" letter-spacing="3" fill="{SOFT}" text-anchor="end">{sub}</text>']
     return svg(W, H, title.replace("_", " ").title(), "".join(b))
 
@@ -199,9 +179,10 @@ def pin(i, repo, title, desc, lang, lang_col, done):
     b = [f'<clipPath id="n"><path d="{notched(w, h)}"/></clipPath>',
          f'<g clip-path="url(#n)">{backdrop(w, h, 40 + i, 30)}</g>',
          f'<path d="{notched(w - 2, h - 2)}" transform="translate(1 1)" fill="none" stroke="{col}" stroke-opacity=".75" stroke-width="1.6"/>',
-         f'<path d="M0,18 L18,0" stroke="{col}" stroke-width="3" filter="url(#glow)"/>'
-         f'<path d="M{w},{h - 18} L{w - 18},{h}" stroke="{col}" stroke-width="3" filter="url(#glow)"/>',
-         f'<text x="28" y="44" font-family="{MONO}" font-size="13" letter-spacing="3" fill="{MAGENTA}">PIN_{i + 1:02d}</text>',
+         f'<path d="{notched(w - 2, h - 2)}" transform="translate(1 1)" fill="none" stroke="{col}" stroke-width="3" '
+         f'stroke-dasharray="90 1500" filter="url(#glow)"><animate attributeName="stroke-dashoffset" values="0;-1590" '
+         f'dur="{5 + i % 3}s" repeatCount="indefinite"/></path>',
+         f'<text x="28" y="44" font-family="{MONO}" font-size="13" letter-spacing="3" fill="{MAGENTA}">{i + 1:02d}</text>',
          f'<rect x="{w - pill_w - 20}" y="20" width="{pill_w}" height="28" rx="3" fill="{col}" fill-opacity=".12" stroke="{col}"/>{dot}'
          f'<text x="{w - pill_w / 2 - 12}" y="39" font-family="{MONO}" font-size="12.5" font-weight="700" letter-spacing="2" fill="{col}" text-anchor="middle">{status}</text>',
          f'<text x="28" y="88" font-family="{SANS}" font-size="27" font-weight="800" fill="#ffffff">{esc(title)}</text>']
@@ -233,7 +214,9 @@ def tools():
         x = 270
         for it in items:
             w = len(it) * 8.6 + 34
-            b.append(f'<rect x="{x}" y="{y + 4}" width="{w:.0f}" height="34" rx="3" fill="{col}" fill-opacity=".07" stroke="{col}" stroke-opacity=".7"/>'
+            b.append(f'<rect x="{x}" y="{y + 4}" width="{w:.0f}" height="34" rx="3" fill="{col}" fill-opacity=".07" stroke="{col}" stroke-opacity=".7">'
+                     f'<animate attributeName="fill-opacity" values=".07;.35;.07;.07" keyTimes="0;.08;.2;1" dur="6s" '
+                     f'begin="{(x - 270) / 900 * 1.5 + r * .35:.2f}s" repeatCount="indefinite"/></rect>'
                      f'<text x="{x + w / 2:.0f}" y="{y + 26}" font-family="{SANS}" font-size="15" font-weight="600" fill="{INK}" text-anchor="middle">{esc(it)}</text>')
             x += w + 10
     return svg(W, H, "Tools: " + "; ".join(f"{l.title()}: {', '.join(i)}" for l, i, _ in TOOLS), "".join(b))
@@ -248,6 +231,8 @@ def link(key, label, col):
     w, h = 230, 58
     b = [f'<clipPath id="n"><path d="{notched(w, h, 12)}"/></clipPath><g clip-path="url(#n)">{backdrop(w, h, len(key), 12)}</g>',
          f'<path d="{notched(w - 2, h - 2, 12)}" transform="translate(1 1)" fill="{col}" fill-opacity=".08" stroke="{col}" stroke-width="1.6"/>',
+         f'<path d="{notched(w - 2, h - 2, 12)}" transform="translate(1 1)" fill="none" stroke="{col}" stroke-width="3" stroke-dasharray="40 560" '
+         f'filter="url(#glow)"><animate attributeName="stroke-dashoffset" values="0;-600" dur="3s" repeatCount="indefinite"/></path>',
          f'<text x="{w / 2}" y="35" font-family="{MONO}" font-size="15" font-weight="700" letter-spacing="3" fill="{col}" '
          f'text-anchor="middle" filter="url(#glow)">{label} ↗</text>']
     return svg(w, h, label.title(), "".join(b))
@@ -278,8 +263,7 @@ def write(path, text):
 
 
 write("hero.svg", hero())
-write("name.svg", name())
-write("header-pinned.svg", header("PINNED_REPOS", "06", CYAN))
+write("header-work.svg", header("MY_WORK", "06", CYAN))
 write("header-tools.svg", header("TOOLS", "STACK", MAGENTA))
 write("header-links.svg", header("PROFILES", "05", YELLOW))
 for i, p in enumerate(PINS):

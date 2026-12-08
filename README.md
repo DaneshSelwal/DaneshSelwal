@@ -1,6 +1,5 @@
 <img src="assets/hero.svg" width="100%" alt="Artemis II: Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen, rebuilt in blocks. Quote: We leave as we came and, God willing, as we shall return, with peace and hope for all mankind. Gene Cernan, Apollo 17.">
-<img src="assets/name.svg" width="100%" alt="Danesh">
-<img src="assets/header-pinned.svg" width="100%" alt="Pinned repos">
+<img src="assets/header-work.svg" width="100%" alt="My work">
 
 <p align="center">
 <a href="https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis"><img src="assets/pins/1.svg" width="49%" alt="Classification UQ: in progress"></a>
