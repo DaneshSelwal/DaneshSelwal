@@ -147,35 +147,55 @@ def header(title, sub, col):
 
 # ------------------------------------------------------------- pin cards ---
 PINS = [
+    ("reguq", "reguq",
+     "Build prediction intervals and predictive distributions for scikit-learn regressors. Test coverage with Monte Carlo simulations.",
+     "Python · PyPI", "#3572A5", "v1.1.1"),
+    ("clauq", "clauq",
+     "Turn class probabilities into prediction sets and map uncertainty across satellite images.",
+     "Python · PyPI", "#3572A5", "v0.1.0"),
+    ("colab-mcp-server", "Colab MCP Server",
+     "Connect coding agents to Google Colab to edit cells, run Python and monitor training jobs through 26 MCP tools.",
+     "Python · MCP", "#3572A5", "v0.2.0"),
+    ("agent-kaggle-runner", "Kaggle Runner",
+     "Send notebooks and datasets to Kaggle from a coding agent, track each run and download its outputs.",
+     "Jupyter · Kaggle CLI", "#DA5B0B", "AGENT TOOL"),
     ("Classification_Uncertainty_Quantification_Analysis", "Classification UQ",
-     "Uncertainty estimation for land-cover maps: ensembles, Bayesian deep learning, conformal and evidential methods.",
-     "Jupyter · Python", "#DA5B0B", False),
+     "Compare nine families of uncertainty methods across ten land-cover datasets using optical and radar imagery.",
+     "Jupyter · Python", "#DA5B0B", "RESEARCH"),
     ("Regression-UQ-Benchmark", "Regression UQ Benchmark",
-     "30+ uncertainty methods (conformal, CQR, NGBoost, CARD…) on nine tuned regressors and nine engineering datasets.",
-     "Jupyter · Python", "#DA5B0B", False),
-    ("reguq", "RegUQ",
-     "pip-installable Python library that gives every regression prediction a calibrated interval.",
-     "Python", "#3572A5", False),
+     "Benchmark 30+ uncertainty methods on nine regressors and nine engineering and environmental datasets.",
+     "Jupyter · Python", "#DA5B0B", "v2.0.0"),
     ("verano6", "Verano 6",
-     "Native desktop planning and CPM scheduling app in Rust: P6 XER import/export, levelling and Gantt.",
-     "Rust", "#dea584", False),
+     "Open Primavera P6 schedules, calculate the critical path, level resources and export changes to XER.",
+     "Rust", "#dea584", "v0.1.0"),
+    ("HELIOS-100MW-Solar-PV-BESS-PROJECT", "HELIOS",
+     "Simulate how an engineering team delivers a 100 MW solar plant with 100 MWh of battery storage in Uzbekistan.",
+     "Project planning", "#ffbf44", "SIMULATION"),
+    ("wristlore", "Wristlore",
+     "Read CMF Watch Pro 2 data with an Android app, a Python Bluetooth library and a self-hosted Claude connector.",
+     "Kotlin · Python", "#A97BFF", "ANDROID"),
+    ("one-soldier", "One Soldier",
+     "Gameplay and rendering extensions for a personal Android modification of Air Attack.",
+     "Java · Android", "#ea7055", "EXTENSIONS"),
     ("LULC_Classification_Singrauli_region", "Singrauli LULC",
-     "Land-use and land-cover maps of the Singrauli coal region from Sentinel-2 with Earth Engine and deep learning.",
-     "Jupyter · Python", "#DA5B0B", True),
+     "Map land use and land cover in the Singrauli coal region with Sentinel-2 imagery, Earth Engine and deep learning.",
+     "Jupyter · Python", "#DA5B0B", "COMPLETE"),
     ("Mytube_music", "MyTube Music",
-     "Android music player in Kotlin and Jetpack Compose with synced lyrics, vinyl animation and a sleep timer.",
-     "Kotlin", "#A97BFF", True),
+     "Android music player built with Jetpack Compose, synced lyrics, vinyl animation and a sleep timer.",
+     "Kotlin", "#A97BFF", "COMPLETE"),
 ]
 
 
-def pin(i, repo, title, desc, lang, lang_col, done):
+def pin(i, repo, title, desc, lang, lang_col, status):
     w, h = 590, 210
-    col = CYAN if done else YELLOW
-    status = "COMPLETE ✓" if done else "IN PROGRESS"
+    released = status.startswith("v")
+    col = CYAN if released or status == "COMPLETE" else YELLOW
     pill_w = len(status) * 9 + 40
-    lines = textwrap.wrap(desc, 58)[:3]
+    lines = textwrap.wrap(desc, 58)
+    if len(lines) > 3:
+        raise ValueError(f"Shorten the description for {repo}")
     dot = (f'<circle cx="{w - pill_w - 4}" cy="34" r="4" fill="{col}">'
-           + ('' if done else '<animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/>') + '</circle>')
+           + ('' if released else '<animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/>') + '</circle>')
     b = [f'<clipPath id="n"><path d="{notched(w, h)}"/></clipPath>',
          f'<g clip-path="url(#n)">{backdrop(w, h, 40 + i, 30)}</g>',
          f'<path d="{notched(w - 2, h - 2)}" transform="translate(1 1)" fill="none" stroke="{col}" stroke-opacity=".75" stroke-width="1.6"/>',
@@ -191,12 +211,12 @@ def pin(i, repo, title, desc, lang, lang_col, done):
     b.append(f'<circle cx="34" cy="{h - 26}" r="6" fill="{lang_col}"/>'
              f'<text x="48" y="{h - 21}" font-family="{MONO}" font-size="12.5" letter-spacing="1" fill="{INK}">{esc(lang)}</text>'
              f'<text x="{w - 28}" y="{h - 21}" font-family="{MONO}" font-size="12" fill="{SOFT}" text-anchor="end">DaneshSelwal/{esc(repo[:26] + ("…" if len(repo) > 26 else ""))}</text>')
-    return svg(w, h, f"{title}: {'complete' if done else 'in progress'}. {desc}", "".join(b))
+    return svg(w, h, f"{title}: {status}. {desc}", "".join(b))
 
 
 # ------------------------------------------------------------------ tools ---
 TOOLS = [
-    ("AI AGENTS", ["Claude Code", "Antigravity (agy)", "Gemini CLI", "Hermes Agent"], MAGENTA),
+    ("AI AGENTS", ["Codex", "Claude Code", "Antigravity (agy)", "Gemini CLI", "Hermes Agent"], MAGENTA),
     ("LANGUAGES", ["Python", "Rust", "Kotlin"], CYAN),
     ("MACHINE LEARNING", ["PyTorch", "TensorFlow", "scikit-learn", "XGBoost", "LightGBM", "CatBoost", "NGBoost", "MAPIE"], YELLOW),
     ("DATA & COMPUTE", ["Jupyter", "Google Colab", "Kaggle", "Google Earth Engine", "ArcGIS"], MAGENTA),
@@ -263,7 +283,7 @@ def write(path, text):
 
 
 write("hero.svg", hero())
-write("header-work.svg", header("MY_WORK", "06", CYAN))
+write("header-work.svg", header("MY_WORK", f"{len(PINS):02d}", CYAN))
 write("header-tools.svg", header("TOOLS", "STACK", MAGENTA))
 write("header-links.svg", header("PROFILES", "05", YELLOW))
 for i, p in enumerate(PINS):
