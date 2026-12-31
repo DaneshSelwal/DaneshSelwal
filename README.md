@@ -14,9 +14,9 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/DaneshSelwal/reguq"><img src="assets/pins/1.svg" width="49%" alt="reguq (v1.1.1) — Build prediction intervals and predictive distributions for scikit-learn regressors. Test coverage with Monte Carlo simulations."></a>
+<a href="https://github.com/DaneshSelwal/reguq"><img src="assets/pins/1.svg" width="49%" alt="reguq (v1.2.1) — Build prediction intervals and predictive distributions for scikit-learn regressors. Test coverage with Monte Carlo simulations."></a>
 <a href="https://github.com/DaneshSelwal/clauq"><img src="assets/pins/2.svg" width="49%" alt="clauq (v0.2.0) — Turn class probabilities into prediction sets and map uncertainty across satellite images."></a>
-<a href="https://github.com/DaneshSelwal/Regression-UQ-Benchmark"><img src="assets/pins/3.svg" width="49%" alt="Regression UQ Benchmark (v2.0.0) — Benchmark 30+ uncertainty methods on nine regressors and nine engineering and environmental datasets."></a>
+<a href="https://github.com/DaneshSelwal/Regression_Uncertainty_Quantification_Analysis"><img src="assets/pins/3.svg" width="49%" alt="Regression UQ Analysis (v2.0.0) — Benchmark 30+ uncertainty methods on nine regressors and nine engineering and environmental datasets."></a>
 <a href="https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis"><img src="assets/pins/4.svg" width="49%" alt="Classification UQ (RESEARCH) — Compare nine families of uncertainty methods across ten land-cover datasets using optical and radar imagery."></a>
 <a href="https://github.com/DaneshSelwal/colab-mcp-server"><img src="assets/pins/5.svg" width="49%" alt="Colab MCP Server (v0.3.0) — Connect coding agents to Google Colab to edit cells, run Python and monitor training jobs through 26 MCP tools."></a>
 <a href="https://github.com/DaneshSelwal/LULC_Classification_Singrauli_region"><img src="assets/pins/6.svg" width="49%" alt="Singrauli LULC (COMPLETE) — Map land use and land cover in the Singrauli coal region with Sentinel-2 imagery, Earth Engine and deep learning."></a>

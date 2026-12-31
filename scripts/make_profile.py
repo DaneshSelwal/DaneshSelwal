@@ -149,11 +149,11 @@ def header(title, sub, col):
 PINS = [
     ("reguq", "reguq",
      "Build prediction intervals and predictive distributions for scikit-learn regressors. Test coverage with Monte Carlo simulations.",
-     "Python · PyPI", "#3572A5", "v1.1.1"),
+     "Python · PyPI", "#3572A5", "v1.2.1"),
     ("clauq", "clauq",
      "Turn class probabilities into prediction sets and map uncertainty across satellite images.",
      "Python · PyPI", "#3572A5", "v0.2.0"),
-    ("Regression-UQ-Benchmark", "Regression UQ Benchmark",
+    ("Regression_Uncertainty_Quantification_Analysis", "Regression UQ Analysis",
      "Benchmark 30+ uncertainty methods on nine regressors and nine engineering and environmental datasets.",
      "Jupyter · Python", "#DA5B0B", "v2.0.0"),
     ("Classification_Uncertainty_Quantification_Analysis", "Classification UQ",
